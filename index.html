@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Life Timer</title>
+<meta name="claude:search" content="A minimal black and white live life timer for laptop screens. Shows exact age in years, months, days and a live clock since birth on 7 July 2004 (Bangladesh time), total days, hours, minutes, weeks and seconds lived, and a countdown with a thin progress line to the next birthday. Also known as an age calculator or birthday countdown.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500&family=Hind+Siliguri:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#0a0a0a;--muted:#8c8c8c;--line:#e6e6e6;
+--f:"Inter Tight","Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a0a0a;--ink:#fafafa;--muted:#7d7d7d;--line:#242424}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0a0a0a;--ink:#fafafa;--muted:#7d7d7d;--line:#242424}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--f);-webkit-font-smoothing:antialiased;min-height:100svh}
+.wrap{max-width:1360px;margin:0 auto;min-height:100svh;padding:clamp(24px,4.5vh,48px) clamp(24px,5vw,72px);display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+h1{font:500 15px/1 var(--f);margin:0;letter-spacing:.01em}
+header p{margin:0;color:var(--muted);font-size:14px}
+.stage{flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center;padding:clamp(20px,4vh,44px) 0}
+.lbl{color:var(--muted);font-size:14px;margin:0 0 6px}
+.years{font:200 clamp(120px,36vh,340px)/.86 var(--f);letter-spacing:-.065em;font-variant-numeric:tabular-nums;margin:0 0 0 -.04em}
+.ym{font:300 clamp(22px,3.4vh,32px)/1.2 var(--f);margin:clamp(14px,2.6vh,28px) 0 0;letter-spacing:-.01em}
+.ym span{color:var(--muted);font-size:.62em;margin:0 18px 0 6px}
+.clock{font:300 clamp(30px,5.4vh,52px)/1 var(--f);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:clamp(18px,3.4vh,36px)}
+.clock i{font-style:normal;color:var(--muted);margin:0 .06em}
+.rows{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.rows li{display:flex;justify-content:space-between;align-items:baseline;padding:clamp(11px,2vh,18px) 0;border-bottom:1px solid var(--line)}
+.rows .k{color:var(--muted);font-size:14px}
+.rows .v{font:300 clamp(22px,3.6vh,34px)/1 var(--f);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.secs{margin-top:clamp(20px,4vh,40px)}
+.secs .big{font:200 clamp(34px,6.4vh,64px)/1 var(--f);letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bday{border-top:1px solid var(--line);padding-top:clamp(16px,3vh,28px)}
+.bd-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.count{font:200 clamp(30px,5.6vh,56px)/1 var(--f);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.bd-meta{text-align:right;color:var(--muted);font-size:14px;line-height:1.6}
+.bd-meta b{color:var(--ink);font-weight:500}
+.line{height:2px;background:var(--line);margin-top:clamp(14px,2.6vh,24px);position:relative}
+.fill{position:absolute;left:0;top:0;height:100%;background:var(--ink)}
+footer{color:var(--muted);font-size:12.5px;margin-top:clamp(14px,2.4vh,22px)}
+@media (max-width:900px){.stage{grid-template-columns:1fr;gap:40px}.years{font-size:clamp(110px,34vw,220px)}.bd-meta{text-align:left}}
+</style></head>
+<body><div class="wrap">
+<header><h1>My Life Timer</h1><p>Born 7 July 2004, Bangladesh time (UTC+6)</p></header>
+
+<div class="stage">
+  <section aria-label="Current age">
+    <p class="lbl">Age</p>
+    <div class="years" id="y">0</div>
+    <div class="ym"><b id="mo" style="font-weight:300">0</b><span>months</span><b id="d" style="font-weight:300">0</b><span>days</span></div>
+    <div class="clock" aria-label="Time now"><span id="hh">00</span><i>:</i><span id="mm">00</span><i>:</i><span id="ss">00</span></div>
+  </section>
+  <section aria-label="Total lifetime">
+    <p class="lbl">Total lifetime</p>
+    <ul class="rows" id="totals"></ul>
+    <div class="secs"><p class="lbl">Total seconds lived</p><div class="big" id="seconds">0</div></div>
+  </section>
+</div>
+
+<section class="bday" aria-label="Next birthday">
+  <div class="bd-top">
+    <div><p class="lbl">Next birthday</p><div class="count" id="next"></div></div>
+    <div class="bd-meta"><b id="nextdate"></b><br><span id="percent"></span></div>
+  </div>
+  <div class="line"><div class="fill" id="progress"></div></div>
+</section>
+<footer>Updates live every second. Birth time is assumed to be 12:00 AM (UTC+6). Birthday progress covers the current birthday year.</footer>
+</div>
+<script>
+const offset=6*3600000, birth=Date.UTC(2004,6,7)-offset;
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-US');
+const pad=n=>String(n).padStart(2,'0');
+const row=(k,v)=>`<li><span class="k">${k}</span><span class="v">${v}</span></li>`;
+function tick(){
+ const now=Date.now(), d=new Date(now+offset);
+ const y=d.getUTCFullYear(),m=d.getUTCMonth(),day=d.getUTCDate();
+ let years=y-2004,months=m-6,days=day-7;
+ if(days<0){months--;days+=new Date(Date.UTC(y,m,0)).getUTCDate();}
+ if(months<0){years--;months+=12;}
+ const elapsed=Math.max(0,Math.floor((now-birth)/1000));
+ $('y').textContent=years;$('mo').textContent=months;$('d').textContent=days;
+ $('hh').textContent=pad(d.getUTCHours());$('mm').textContent=pad(d.getUTCMinutes());$('ss').textContent=pad(d.getUTCSeconds());
+ $('totals').innerHTML=row('Days',fmt(Math.floor(elapsed/86400)))+row('Hours',fmt(Math.floor(elapsed/3600)))+row('Minutes',fmt(Math.floor(elapsed/60)))+row('Weeks',fmt(Math.floor(elapsed/604800)))+row('Full months',fmt(years*12+months));
+ $('seconds').textContent=fmt(elapsed);
+ let thisB=Date.UTC(y,6,7)-offset;
+ if(now<thisB)thisB=Date.UTC(y-1,6,7)-offset;
+ const next=Date.UTC(new Date(thisB+offset).getUTCFullYear()+1,6,7)-offset;
+ const rem=Math.max(0,Math.ceil((next-now)/1000));
+ $('next').textContent=`${Math.floor(rem/86400)}d ${pad(Math.floor(rem%86400/3600))}h ${pad(Math.floor(rem%3600/60))}m ${pad(rem%60)}s`;
+ $('nextdate').textContent='7 July '+new Date(next+offset).getUTCFullYear();
+ const pct=100*(now-thisB)/(next-thisB);
+ $('progress').style.width=pct+'%';
+ $('percent').textContent=pct.toFixed(2)+'% of this birthday year has passed';
+}
+tick();setInterval(tick,1000);
+</script></body></html>
